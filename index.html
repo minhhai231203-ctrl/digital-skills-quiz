@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172344;--blue:#3459df;--edge:3px solid var(--ink)}
+body{margin:0;background:linear-gradient(#99dafa,#e3f7ff 85%) fixed;color:var(--ink);font:17px/1.45 Arial,sans-serif;min-height:100vh;display:grid;align-items:center}
+.scene{position:fixed;bottom:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{width:min(740px,93%);margin:32px auto}
+header{display:flex;align-items:center;justify-content:center;gap:24px;margin:0 0 25px}
+h1{font:1000 clamp(22px,5.5vw,49px)/1.1 'Courier New',monospace;letter-spacing:-.065em;text-shadow:2px 3px white;margin:0}
+header p{margin:6px 0 0;font-weight:bold;font-size:clamp(15px,3vw,22px);color:#244582}
+#bot{width:17%;max-width:116px}
+article{background:#fffef8;border:var(--edge);border-radius:18px;box-shadow:0 6px var(--ink);padding:26px 32px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.counter{font-weight:800;font-size:19px}
+#scoreBox{display:flex;align-items:center;gap:8px;border:2px solid;border-radius:9px;background:#ffe27a;padding:5px 12px;font-weight:bold;font-size:16px;box-shadow:0 2px}
+#track{display:flex;gap:5px;margin:17px 0 25px}
+#track i{flex:1;height:13px;background:#e4eaf2;border:2px solid var(--ink);border-radius:4px}
+#track .active{background:#547aff}
+#track .yes{background:#47cf95}
+#track .no{background:#ff887f}
+#topic{font-size:13px;letter-spacing:1px;color:#324fbd;text-transform:uppercase;font-weight:800}
+h2{font-size:clamp(20px,3vw,25px);line-height:1.32;margin:7px 0 21px;letter-spacing:-.4px}
+#answers{display:grid;gap:12px}
+button{cursor:pointer;font:inherit;color:inherit;background:white;border:2px solid var(--ink);border-radius:10px;box-shadow:0 3px var(--ink);font-weight:bold;min-height:48px}
+.choice{display:flex;align-items:center;text-align:left;gap:14px;padding:10px 14px;font-weight:500;line-height:1.32}
+.choice b{border:2px solid var(--ink);border-radius:7px;background:#e7edff;flex:none;width:34px;height:34px;display:grid;place-items:center;font:900 19px monospace}
+button:focus-visible,h2:focus-visible{outline:3px solid #972eca;outline-offset:4px}
+@media(hover:hover){.choice:enabled:hover{background:#edf3ff}.action:enabled:hover{background:#2342b6}}
+button:enabled:active{transform:translateY(2px);box-shadow:0 1px var(--ink)}
+button:disabled{cursor:default;opacity:1}
+.good,.good b{background:#dcfaea;color:#115939;border-color:#14734c}
+.bad,.bad b{background:#ffe4e1;color:#942d2d;border-color:#b63434}
+.good:after,.bad:after{margin-left:auto;font-weight:bold;font-size:21px;content:'✓'}
+.bad:after{content:'✕'}
+#feedback:not(:empty){margin-top:19px;padding:12px 14px;border-radius:8px;font-size:16px}
+#feedback strong{display:block;margin-bottom:3px}
+nav{margin-top:25px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+small{font-size:14px;color:#475570}
+.action{background:var(--blue);color:white;padding:9px 20px}
+.action:disabled{background:#dce3ee;color:#505d74;border-color:#697790;box-shadow:0 3px #697790}
+footer{text-align:center;font-size:14px;margin-top:23px;text-shadow:0 1px white}
+footer span{display:inline-block;padding:3px 9px;background:#e4f7fff0;border-radius:8px}
+.done{text-align:center;padding:20px 0}
+.done h2{font-size:32px}
+.done #answers,.done #topic,.done small{display:none}
+.done nav{justify-content:center}
+@media(max-width:560px){
+main{margin:19px auto}header{gap:10px;margin-bottom:16px}article{padding:18px 15px;border-radius:14px}
+.choice{font-size:16px;padding:9px;gap:10px}.choice b{width:30px;height:30px}
+#track{margin:15px 0 18px;gap:3px}#track i{height:11px}
+.counter{font-size:16px}#scoreBox{font-size:14px;padding:4px 8px}
+.action{font-size:16px;padding:9px 12px;flex:none}small{font-size:13px}nav{margin-top:21px}footer{font-size:12px}}
+</style>
+<svg class="scene" aria-hidden="true" shape-rendering="crispEdges">
+<defs>
+<g id="cloud"><path fill="#d9f2ff" d="M0 32h10V20h20V8h42v12h18v9h15v13H0z"/><path fill="white" d="M0 27h10V16h18V6h8V0h28v7h8v9h15v8h12v9H0z"/></g>
+<pattern id="grass" width="60" height="36" patternUnits="userSpaceOnUse"><rect width="60" height="36" fill="#79d68c"/><path fill="#50b682" d="M5 10h5v5H5zm22 16h10v5H27zm15-15h5v5h-5z"/></pattern>
+</defs>
+<use href="#cloud" x="6%" y="13%"/><use href="#cloud" x="83%" y="7%"/><use href="#cloud" x="92%" y="47%"/><use href="#cloud" x="-3%" y="53%"/>
+<svg viewBox="0 0 280 50" preserveAspectRatio="none" y="76%" height="24%" width="100%">
+<path fill="#9ce2cc" d="M0 5h16v4h6v5h6v5h7v5h8v4h13v5h10v4h145v-6h9v-5h8v-5h9v-5h6v-6h9V6h16v5h12v39H0z"/>
+<path fill="#57bf94" d="M0 22h15v4h8v5h10v4h13v5h25v4h137v-4h16v-3h23v-5h7v-5h9v-5h9v-4h8v32H0z"/>
+<path fill="url(#grass)" d="M0 32h12v3h10v4h13v4h17v3h177v-4h20v-4h15v-5h16v17H0z"/>
+</svg></svg>
+<main>
+<header>
+<svg id="bot" viewBox="0 0 58 46" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#172344" d="M10 4h36v2h3v29h5v6h-3v2H5v-2H2v-6h5V6h3z"/>
+<path fill="#aebfff" d="M10 7h36v28H10zM5 37h46v3H5z"/>
+<path fill="white" d="M10 7h36v2H10zM5 37h16v1H5z"/>
+<path fill="#172344" d="M13 11h30v20H13zM22 37h11v2H22z"/>
+<path fill="#67eaff" d="M19 16h3v5h-3zm15 0h3v5h-3zm-10 7h2v2h4v-2h2v3h-2v1h-4v-1h-2z"/>
+<path fill="#ff97ac" d="M16 23h5v2h-5zm19 0h5v2h-5z"/>
+<path fill="#ffdb4b" stroke="#172344" stroke-width="1.3" d="M49 1h3v5h5v3h-5v5h-3V9h-5V6h5zM3 19h2v3h3v2H5v3H3v-3H0v-2h3z"/>
+</svg>
+<div><h1>Digital Skills Quiz</h1><p>Thử thách kỹ năng số</p></div>
+</header>
+<article>
+<div class="row"><div class="counter" id="count"></div>
+<div id="scoreBox"><svg width="21" height="21" viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffb527" stroke="#172344" stroke-width="1.6" d="M5 4H1q0 6 5 6m9-6h4q0 6-5 6M5 2h10v5q0 5-4 6v3h3v2H6v-2h3v-3Q5 12 5 7Z"/></svg><span id="score"></span></div></div>
+<div id="track" aria-hidden="true"></div>
+<section id="quiz">
+<div id="topic"></div>
+<h2 id="question" tabindex="-1"></h2>
+<div id="answers" role="group" aria-labelledby="question"></div>
+<div id="feedback" role="status" aria-atomic="true"></div>
+<nav><small id="hint">Chọn 1 đáp án</small><button type="button" class="action" id="next" disabled>Câu tiếp theo →</button></nav>
+</section>
+</article>
+<footer><span>Ứng dụng minh họa phục vụ học tập.</span></footer>
+</main>
+<script>
+'use strict';
+const data=[
+['Công nghệ thông tin','Trên máy tính Windows, tổ hợp phím nào dùng để sao chép đoạn văn bản đã chọn?',['Ctrl + V','Ctrl + C','Ctrl + X','Ctrl + Z'],1,'Ctrl + C sao chép nội dung vào bộ nhớ tạm. Dùng Ctrl + V để dán bản sao vào vị trí mới.'],
+['An toàn dữ liệu','Bạn cần chia sẻ một tài liệu để hai bạn cùng nhóm đọc. Nên đặt quyền truy cập thế nào?',['Cho mọi người có liên kết chỉnh sửa','Công khai tài liệu trên mạng','Chỉ cấp quyền xem cho hai bạn đó','Dùng chung mật khẩu tài khoản'],2,'Quyền xem cho phép hai bạn đọc tài liệu mà không sửa bản gốc. Chỉ cấp quyền cần thiết cho đúng người.'],
+['Kiểm chứng nguồn','Một bài đăng nói lịch thi vừa thay đổi. Bạn nên kiểm tra ở đâu trước khi báo cho cả lớp?',['Thông báo mới nhất trên trang của đơn vị tổ chức thi','Bình luận được nhiều lượt thích nhất','Ảnh chụp màn hình đã cắt mất ngày','Bài đăng được chia sẻ nhiều nhất'],0,'Đơn vị tổ chức là nguồn trực tiếp. Hãy đối chiếu ngày thông báo, tên kỳ thi và lớp áp dụng để tránh dùng lịch cũ.'],
+['AI có trách nhiệm','AI gợi ý một bài báo cho bài thuyết trình. Trước khi trích dẫn, bạn nên làm gì?',['Dùng ngay nếu tiêu đề phù hợp','Nhờ AI viết lại tiêu đề cho ngắn','Hỏi lại cùng công cụ xem bài báo có thật không','Tìm bản gốc và đối chiếu tác giả, nội dung, ngày đăng'],3,'AI có thể tạo ra tài liệu tham khảo không tồn tại. Đọc bản gốc giúp bạn xác nhận bài báo có thật và có căn cứ cho nhận định cần trích dẫn.'],
+['Công nghệ thông tin','Trong bảng tính, công thức nào tính tổng tất cả các ô từ B2 đến B6?',['=AVERAGE(B2:B6)','=SUM(B2:B6)','=MAX(B2:B6)','=B2+B6'],1,'SUM cộng các giá trị trong vùng B2:B6, bao gồm cả hai đầu. Công thức =B2+B6 chỉ cộng hai ô đầu và cuối.'],
+['An toàn dữ liệu','Bạn nhận được tin nhắn lạ yêu cầu nhập mật khẩu qua một liên kết để tránh bị khóa tài khoản. Bạn nên làm gì?',['Nhập mật khẩu để kiểm tra','Gửi mã xác nhận cho người nhắn','Tự mở ứng dụng chính thức để kiểm tra tài khoản','Chuyển liên kết cho bạn bè đăng nhập thử'],2,'Liên kết trong tin nhắn có thể dẫn đến trang giả mạo. Tự mở ứng dụng giúp bạn kiểm tra thông báo mà không phải truy cập liên kết lạ.'],
+['Kiểm chứng nguồn','Một bức ảnh được giới thiệu là ảnh chụp trận lũ hôm nay. Cách nào giúp phát hiện ảnh cũ được dùng lại?',['Tìm kiếm ngược bằng hình ảnh và so sánh các lần đăng trước','Đếm số lượt chia sẻ','Kiểm tra xem ảnh có sắc nét không','Đọc tên tệp ảnh'],0,'Nếu cùng bức ảnh đã xuất hiện từ năm trước, ảnh đó không thể được chụp hôm nay. Nếu chưa tìm thấy bản cũ, bạn vẫn cần kiểm tra nguồn và địa điểm.'],
+['AI có trách nhiệm','Để luyện cách tóm tắt hồ sơ bằng một công cụ AI công khai, bạn nên dùng dữ liệu nào?',['Hồ sơ thật chỉ xóa họ tên','Bản chụp hồ sơ còn số điện thoại','Hồ sơ nội bộ đổi tên tệp','Hồ sơ giả lập hoàn toàn với tình huống hư cấu'],3,'Dữ liệu giả lập giúp luyện kỹ năng mà không làm lộ thông tin thật. Chỉ xóa tên vẫn có thể để lại chi tiết nhận diện một người.'],
+['An toàn dữ liệu','Nếu máy tính bị mất, cách nào giúp bạn khôi phục bài tập đã làm?',['Đổi tên tệp mỗi ngày','Duy trì bản sao lưu trên thiết bị khác và thử khôi phục định kỳ','Chép tệp sang thư mục khác trên cùng máy','Tạo lối tắt trên màn hình máy tính'],1,'Bản sao trên thiết bị riêng vẫn có thể truy cập khi mất máy. Thử khôi phục giúp phát hiện sớm bản sao bị lỗi hoặc thiếu dữ liệu.'],
+['AI có trách nhiệm','Khi dùng AI gợi ý nghề nghiệp, bạn thấy công cụ chỉ đề xuất nghề dựa trên giới tính. Bạn nên xử lý thế nào?',['Giữ nguyên vì AI luôn khách quan','Chọn nghề xuất hiện nhiều lần nhất','Xem xét thiên lệch và đối chiếu với kỹ năng, sở thích, yêu cầu nghề','Bỏ qua mọi thông tin về năng lực cá nhân'],2,'AI có thể lặp lại định kiến trong dữ liệu huấn luyện. Đánh giá từng nghề theo năng lực, sở thích và yêu cầu thực tế giúp bạn cân nhắc nhiều lựa chọn hơn.']
+];
+const el=id=>document.getElementById(id), next=el('next'), answers=el('answers'), feedback=el('feedback');
+const total=data.length, letters='ABCD';
+let index=0,points=0,locked=false;
+const bars=data.map(()=>el('track').appendChild(document.createElement('i')));
+function score(){el('score').textContent='Điểm '+points+'/'+total}
+function render(focus){
+ locked=false;
+ const [topic,title,options]=data[index];
+ score();
+ el('quiz').className='';
+ el('count').textContent='Câu '+(index+1)+' / '+total;
+ bars[index].className='active';
+ el('topic').textContent=topic;
+ el('question').textContent=title;
+ feedback.textContent='';
+ feedback.className='';
+ answers.textContent='';
+ options.forEach((option,i)=>{
+  const button=document.createElement('button'),label=document.createElement('b');
+  button.className='choice';
+  label.textContent=letters[i];
+  button.append(label,document.createTextNode(option));
+  button.onclick=()=>choose(i);
+  answers.append(button);
+ });
+ el('hint').textContent='Chọn 1 đáp án';
+ next.disabled=true;
+ next.textContent=index===total-1?'Xem kết quả →':'Câu tiếp theo →';
+ if(focus)el('question').focus();
+}
+function choose(i){
+ if(locked)return;
+ locked=true;
+ const correct=data[index][3],ok=i===correct;
+ if(ok)points++;
+ score();
+ bars[index].className=ok?'yes':'no';
+ for(const b of answers.children)b.disabled=true;
+ answers.children[i].classList.add(ok?'good':'bad');
+ answers.children[correct].classList.add('good');
+ const title=document.createElement('strong');
+ title.textContent=ok?'Chính xác! +1 điểm':'Chưa đúng. Đáp án đúng là '+letters[correct]+'.';
+ feedback.className=ok?'good':'bad';
+ feedback.append(title,data[index][4]);
+ el('hint').textContent='Đã khóa đáp án';
+ next.disabled=false;
+ next.focus({preventScroll:true});
+ next.scrollIntoView({block:'nearest'});
+}
+next.onclick=()=>{
+ if(index===total){
+  index=points=0;
+  bars.forEach(b=>b.className='');
+  render(true);
+ }else if(locked){
+  index++;
+  if(index<total){render(true);return}
+  el('count').textContent='Đã hoàn thành';
+  el('quiz').className='done';
+  el('question').textContent='Bạn đạt '+points+'/'+total+' điểm';
+  answers.textContent='';
+  feedback.className='';
+  feedback.textContent=points===total?'Tuyệt vời! Bạn đã trả lời đúng cả 10 câu.':'Bạn trả lời đúng '+points+' câu và sai '+(total-points)+' câu. Hãy thử lại để củng cố kiến thức nhé!';
+  next.textContent='↻ Chơi lại';
+  el('question').focus();
+ }
+};
+render(false);
+</script>
+</html>
